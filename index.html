@@ -1,0 +1,2226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Home Hotel Vũng Tàu — Đặt Phòng Trực Tuyến (Kết Nối PMS)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            ocean: {
+              50: '#f0f9fa',
+              100: '#d9eff2',
+              200: '#b7dfe6',
+              500: '#1b7a8c',
+              600: '#146273',
+              700: '#0f4c5c',
+              800: '#0d3d4a',
+              900: '#0a2f3a',
+            },
+            sand: {
+              50: '#faf8f5',
+              100: '#f3efe8',
+              200: '#e6dfd3',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #faf8f5;
+      color: #1e293b;
+    }
+    .tab-active {
+      background-color: #0f4c5c;
+      color: #ffffff;
+    }
+    .tab-inactive {
+      background-color: transparent;
+      color: #475569;
+    }
+    .tab-inactive:hover {
+      background-color: #f1f5f9;
+      color: #0f4c5c;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-sand-200 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-ocean-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="home" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-bold text-slate-900 text-sm sm:text-base leading-tight truncate">Happy Home Hotel</div>
+          <div class="text-xs text-slate-500 truncate hidden sm:block">C34 Hoàng Cầm, P.2, Vũng Tàu</div>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-sand-100 p-1 rounded-xl" aria-label="Điều hướng chính">
+        <button type="button" data-tab="booking" class="nav-tab tab-active px-3.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
+          <i data-lucide="bed-double" class="w-4 h-4"></i>
+          <span>Đặt phòng</span>
+        </button>
+        <button type="button" data-tab="calendar" class="nav-tab tab-inactive px-3.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
+          <i data-lucide="calendar-days" class="w-4 h-4"></i>
+          <span>Lịch &amp; Giá tháng</span>
+        </button>
+        <button type="button" data-tab="pms" class="nav-tab tab-inactive px-3.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
+          <i data-lucide="sheet" class="w-4 h-4"></i>
+          <span>Kết nối PMS</span>
+          <span id="nav-pms-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+        </button>
+      </nav>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="tel:0588398879" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-ocean-50 text-ocean-700 hover:bg-ocean-100 text-xs sm:text-sm font-semibold transition">
+          <i data-lucide="phone" class="w-4 h-4"></i>
+          <span>0588 398 879</span>
+        </a>
+        <button type="button" id="mobile-menu-btn" class="md:hidden p-2 rounded-xl border border-sand-200 text-slate-700 hover:bg-sand-100" aria-label="Mở menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobile-nav" class="hidden md:hidden border-t border-sand-200 bg-white px-4 py-2.5 space-y-1">
+      <button type="button" data-tab="booking" class="nav-tab-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-medium bg-ocean-700 text-white flex items-center gap-2">
+        <i data-lucide="bed-double" class="w-4 h-4"></i> Đặt phòng
+      </button>
+      <button type="button" data-tab="calendar" class="nav-tab-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-sand-100 flex items-center gap-2">
+        <i data-lucide="calendar-days" class="w-4 h-4"></i> Lịch &amp; Giá tháng
+      </button>
+      <button type="button" data-tab="pms" class="nav-tab-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-sand-100 flex items-center gap-2">
+        <i data-lucide="sheet" class="w-4 h-4"></i> Kết nối Google Sheet PMS
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1">
+
+    <!-- ==================== TAB 1: BOOKING VIEW ==================== -->
+    <section id="view-booking" class="view-section">
+      <!-- Hero Banner -->
+      <div class="relative bg-ocean-900 text-white overflow-hidden">
+        <img
+          src="images/watermarked_img_5791556735173329547.png"
+          alt="Happy Home Hotel Vũng Tàu"
+          class="absolute inset-0 w-full h-full object-cover opacity-55"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-ocean-900/90 via-ocean-900/45 to-ocean-900/30"></div>
+        <div class="relative max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-20 sm:pt-14 sm:pb-24">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur border border-white/25 text-xs font-medium mb-4">
+            <span id="hero-sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="hero-sync-label">Đồng bộ lịch phòng thực tế từ PMS Happy Home Hotel</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight max-w-2xl leading-tight">
+            Đặt phòng trực tiếp tại Happy Home Hotel Vũng Tàu
+          </h1>
+          <p class="mt-3 text-sm sm:text-base text-ocean-100 max-w-xl">
+            C34 Hoàng Cầm, Phường 2, Vũng Tàu • Nhận phòng 14:00 – Trả phòng 12:00 • Kiểm tra phòng trống tức thì, không trùng lịch.
+          </p>
+        </div>
+      </div>
+
+      <!-- Floating Search Bar -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 -mt-12 relative z-20">
+        <div class="bg-white rounded-2xl shadow-lg border border-sand-200 p-4 sm:p-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
+            <div class="lg:col-span-3">
+              <label for="search-checkin" class="block text-xs font-semibold text-slate-600 mb-1">Ngày nhận phòng (14:00)</label>
+              <input id="search-checkin" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+            </div>
+            <div class="lg:col-span-3">
+              <label for="search-checkout" class="block text-xs font-semibold text-slate-600 mb-1">Ngày trả phòng (12:00)</label>
+              <input id="search-checkout" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+            </div>
+            <div class="lg:col-span-2">
+              <label for="search-guests" class="block text-xs font-semibold text-slate-600 mb-1">Số khách</label>
+              <select id="search-guests" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-ocean-500">
+                <option value="1">1 khách</option>
+                <option value="2" selected>2 khách</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <label for="search-type" class="block text-xs font-semibold text-slate-600 mb-1">Hạng phòng</label>
+              <select id="search-type" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-ocean-500">
+                <option value="ALL">Tất cả (5 phòng)</option>
+                <option value="Superior Trệt">Superior Trệt</option>
+                <option value="Superior">Superior</option>
+                <option value="Deluxe Ban Công">Deluxe Ban Công</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <button type="button" id="btn-search-rooms" class="w-full py-2.5 px-4 rounded-xl bg-ocean-700 hover:bg-ocean-800 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+                <i data-lucide="search" class="w-4 h-4"></i>
+                <span>Tìm phòng</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Availability Summary Strip -->
+          <div class="mt-4 pt-3.5 border-t border-sand-100 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <div id="search-summary-text" class="text-slate-600 font-medium"></div>
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer select-none">
+                <input id="filter-only-available" type="checkbox" class="rounded border-slate-300 text-ocean-700 focus:ring-ocean-500" />
+                <span>Chỉ hiện phòng còn trống</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Room Cards Grid -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+        <div id="rooms-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+        <!-- Hotel Policies & Info Footer Cards -->
+        <div class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-sand-200 p-4 flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-ocean-50 text-ocean-700 flex items-center justify-center shrink-0">
+              <i data-lucide="clock" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-semibold text-slate-900 text-sm">Giờ nhận &amp; trả phòng</h3>
+              <p class="text-xs text-slate-600 mt-1">Nhận phòng từ <strong>14:00</strong>, trả phòng trước <strong>12:00</strong>. Vui lòng ghi chú nếu cần nhận phòng sớm.</p>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-sand-200 p-4 flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-semibold text-slate-900 text-sm">Kiểm tra trùng lịch tự động</h3>
+              <p class="text-xs text-slate-600 mt-1">Phòng đã đặt hoặc đang có khách lưu trú trên PMS sẽ tự động khóa lịch để đảm bảo giữ phòng chính xác.</p>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-sand-200 p-4 flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+              <i data-lucide="map-pin" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-semibold text-slate-900 text-sm">Liên hệ lễ tân 24/7</h3>
+              <p class="text-xs text-slate-600 mt-1">C34 Hoàng Cầm, P.2, Vũng Tàu. Hotline / Zalo: <strong>0588 398 879</strong>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: MONTHLY CALENDAR & DYNAMIC PRICING ==================== -->
+    <section id="view-calendar" class="view-section hidden max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <!-- Weekday / Weekend Pricing Config Panel -->
+      <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-sand-100">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Bảng giá trong tuần &amp; cuối tuần</h2>
+            <p class="text-xs text-slate-600 mt-0.5">Giá phòng trên toàn bộ lịch tháng và trang đặt phòng tự động tính từng đêm theo cấu hình bên dưới.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-700 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl">
+            <span class="text-amber-900">Ngày tính giá cuối tuần:</span>
+            <label class="inline-flex items-center gap-1 cursor-pointer">
+              <input type="checkbox" class="weekend-day-cb rounded text-amber-600 focus:ring-amber-500" value="5" checked /> Thứ 6
+            </label>
+            <label class="inline-flex items-center gap-1 cursor-pointer">
+              <input type="checkbox" class="weekend-day-cb rounded text-amber-600 focus:ring-amber-500" value="6" checked /> Thứ 7
+            </label>
+            <label class="inline-flex items-center gap-1 cursor-pointer">
+              <input type="checkbox" class="weekend-day-cb rounded text-amber-600 focus:ring-amber-500" value="0" /> Chủ nhật
+            </label>
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4" id="pricing-config-grid"></div>
+
+        <!-- Optional Custom Date / Holiday Override -->
+        <div class="mt-4 pt-4 border-t border-sand-100 flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 flex-1">
+            <div>
+              <label for="override-date" class="block text-[11px] font-semibold text-slate-600 mb-1">Ngày lễ / giá riêng</label>
+              <input id="override-date" type="date" value="2026-12-31" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-medium text-slate-800" />
+            </div>
+            <div>
+              <label for="override-type" class="block text-[11px] font-semibold text-slate-600 mb-1">Hạng phòng</label>
+              <select id="override-type" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-medium bg-white text-slate-800">
+                <option value="ALL">Tất cả hạng phòng</option>
+                <option value="Superior Trệt">Superior Trệt</option>
+                <option value="Superior">Superior</option>
+                <option value="Deluxe Ban Công">Deluxe Ban Công</option>
+              </select>
+            </div>
+            <div>
+              <label for="override-price" class="block text-[11px] font-semibold text-slate-600 mb-1">Giá đêm đó (VNĐ)</label>
+              <input id="override-price" type="number" step="50000" min="100000" value="900000" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-medium text-slate-800" />
+            </div>
+            <div class="flex items-end gap-1.5">
+              <button type="button" id="btn-add-override" class="flex-1 py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition">
+                Áp giá ngày này
+              </button>
+              <button type="button" id="btn-clear-overrides" class="py-2 px-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-medium" title="Xóa toàn bộ giá ngày riêng">
+                Xóa
+              </button>
+            </div>
+          </div>
+          <button type="button" id="btn-save-pricing" class="px-4 py-2 rounded-xl bg-ocean-700 hover:bg-ocean-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition shrink-0">
+            Lưu bảng giá
+          </button>
+        </div>
+        <div id="override-badges" class="mt-3 flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Monthly Calendar Header & Controls -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 id="monthly-cal-heading" class="text-xl font-bold text-slate-900">Lịch phòng &amp; giá tháng 12/2026</h2>
+          <p class="text-sm text-slate-600 mt-0.5">Bấm vào ô ngày còn trống bất kỳ để đặt phòng ngay theo đúng đơn giá đêm đó.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="cal-prev-week" class="px-3 py-2 rounded-xl border border-sand-200 bg-white hover:bg-sand-100 text-sm font-medium text-slate-700 flex items-center gap-1">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i> Tháng trước
+          </button>
+          <input id="cal-month-picker" type="month" value="2026-12" class="px-3 py-1.5 rounded-xl border border-sand-200 bg-white text-sm font-semibold text-ocean-800" />
+          <button type="button" id="cal-today" class="px-3 py-2 rounded-xl border border-sand-200 bg-white hover:bg-sand-100 text-sm font-medium text-ocean-700">
+            Tháng hiện tại
+          </button>
+          <button type="button" id="cal-next-week" class="px-3 py-2 rounded-xl border border-sand-200 bg-white hover:bg-sand-100 text-sm font-medium text-slate-700 flex items-center gap-1">
+            Tháng sau <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-sand-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse min-w-[1250px]">
+            <thead id="calendar-thead" class="bg-sand-100 text-slate-700"></thead>
+            <tbody id="calendar-tbody" class="divide-y divide-sand-100"></tbody>
+          </table>
+        </div>
+        <div class="px-4 py-3 bg-sand-50 border-t border-sand-200 flex flex-wrap items-center gap-4 text-xs text-slate-600">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-300"></span> Trống — Giá trong tuần</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-300"></span> Trống — Giá cuối tuần</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-purple-100 border border-purple-300"></span> Trống — Giá ngày lễ / riêng</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-100 border border-rose-300"></span> Đã kín (PMS)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-ocean-100 border border-ocean-400"></span> Đơn mới tạo từ web</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PMS GOOGLE SHEET SYNC ==================== -->
+    <section id="view-pms" class="view-section hidden max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <!-- Connection Status & Config Card -->
+      <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-sand-100">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">Kết nối Google Sheet PMS hiện có</h2>
+              <span id="pms-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Dữ liệu snapshot 30/12/2026</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              File nguồn: <strong>Quản Lý Phòng &amp; Khách Hàng - Happy Home Hotel (PMS)</strong>
+              (<a href="https://docs.google.com/spreadsheets/d/1iNwduY7dkx0E4hGlFauewqVWScbNJDE6GV0o97rifvc/edit" target="_blank" rel="noopener noreferrer" class="text-ocean-700 underline hover:text-ocean-800">Mở Google Sheet</a>)
+            </p>
+          </div>
+          <button type="button" id="btn-sync-now" class="px-4 py-2 rounded-xl bg-ocean-700 hover:bg-ocean-800 text-white text-sm font-semibold transition flex items-center gap-1.5 self-start sm:self-auto">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span>Đồng bộ từ Sheet</span>
+          </button>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+          <div class="lg:col-span-8">
+            <label for="input-script-url" class="block text-xs font-semibold text-slate-700 mb-1">
+              Google Apps Script Web App URL (nhận lịch trống &amp; tự động ghi đơn mới vào sheet Check-in &amp; Check-out)
+            </label>
+            <input
+              id="input-script-url"
+              type="url"
+              placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-500"
+            />
+          </div>
+          <div class="lg:col-span-4 flex gap-2">
+            <button type="button" id="btn-save-script-url" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+              Lưu &amp; Kết nối
+            </button>
+            <button type="button" id="btn-clear-script-url" class="py-2.5 px-3.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-medium transition">
+              Ngắt
+            </button>
+          </div>
+        </div>
+        <p id="pms-status-msg" class="mt-2.5 text-xs text-slate-500">
+          Hiện trang đang chạy sẵn với 5 phòng và lịch đặt phòng thực tế từ PMS (30/12/2026). Tự động đồng bộ lịch đặt phòng hai chiều với Google Sheet PMS.
+        </p>
+      </div>
+
+      <!-- Newly Created Web Bookings -->
+      <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">Đơn đặt phòng mới từ trang web</h3>
+            <p class="text-xs text-slate-500">Các đơn tạo trên trang này tự động cập nhật vào lịch phòng trống và có thể xuất CSV / dán thẳng vào sheet <code>Check-in &amp; Check-out</code>.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-export-csv" class="px-3.5 py-2 rounded-xl border border-sand-200 bg-sand-50 hover:bg-sand-100 text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+              <i data-lucide="download" class="w-4 h-4"></i> Xuất CSV chuẩn PMS
+            </button>
+            <button type="button" id="btn-reset-local" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs sm:text-sm font-semibold text-rose-700">
+              Xóa đơn thử nghiệm
+            </button>
+          </div>
+        </div>
+
+        <div id="web-bookings-list" class="overflow-x-auto"></div>
+      </div>
+
+      <!-- Ready-to-Paste Google Apps Script Code -->
+      <div class="bg-white rounded-2xl border border-sand-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">Mã kết nối Google Apps Script (Code.gs)</h3>
+            <p class="text-xs text-slate-600 mt-0.5">
+              Đồng bộ 2 chiều siêu nhanh giữa trang đặt phòng và Google Sheet PMS (<code>Danh sách phòng</code>, <code>Check-in &amp; Check-out</code>, giữ nguyên toàn bộ công thức tự động).
+            </p>
+          </div>
+          <button type="button" id="btn-copy-apps-script" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 self-start sm:self-auto">
+            <i data-lucide="copy" class="w-4 h-4"></i> Sao chép mã Code.gs
+          </button>
+        </div>
+
+        <ol class="text-xs sm:text-sm text-slate-700 space-y-1.5 mb-4 list-decimal list-inside bg-sand-50 p-3.5 rounded-xl border border-sand-200">
+          <li>Mở file Google Sheet <strong>Quản Lý Phòng &amp; Khách Hàng - Happy Home Hotel (PMS)</strong>.</li>
+          <li>Chọn menu <strong>Tiện ích mở rộng (Extensions) → Apps Script</strong>, dán đoạn mã bên dưới vào <code>Code.gs</code> và bấm Lưu.</li>
+          <li>Chọn <strong>Triển khai (Deploy) → Quản lý các bản triển khai → Chỉnh sửa (biểu tượng bút) → Phiên bản mới</strong> (hoặc <em>Tùy chọn triển khai mới</em>): Thực thi với tư cách <strong>Tôi</strong>, Ai có quyền truy cập chọn <strong>Bất kỳ ai (Anyone)</strong>.</li>
+          <li>Sao chép đường dẫn <strong>Web app URL</strong> và dán vào ô cấu hình phía trên.</li>
+        </ol>
+
+        <pre id="apps-script-code" class="bg-slate-900 text-slate-100 text-xs p-4 rounded-xl overflow-x-auto leading-relaxed max-h-80"></pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== BOOKING MODAL ==================== -->
+  <div id="booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full my-auto overflow-hidden border border-sand-200">
+      <div class="px-5 py-4 bg-ocean-700 text-white flex items-center justify-between">
+        <div>
+          <h3 id="modal-room-title" class="font-bold text-base sm:text-lg">Đặt phòng</h3>
+          <p id="modal-room-subtitle" class="text-xs text-ocean-100 mt-0.5"></p>
+        </div>
+        <button type="button" id="btn-close-modal" class="p-1.5 rounded-lg hover:bg-white/15 transition" aria-label="Đóng">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="booking-form" class="p-5 space-y-4">
+        <!-- Stay Summary Box -->
+        <div class="bg-sand-50 rounded-xl p-3.5 border border-sand-200 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <div>
+            <div class="text-slate-500">Check-in (14:00)</div>
+            <div id="summary-checkin" class="font-bold text-slate-900 mt-0.5"></div>
+          </div>
+          <div>
+            <div class="text-slate-500">Check-out (12:00)</div>
+            <div id="summary-checkout" class="font-bold text-slate-900 mt-0.5"></div>
+          </div>
+          <div>
+            <div class="text-slate-500">Số đêm</div>
+            <div id="summary-nights" class="font-bold text-slate-900 mt-0.5"></div>
+          </div>
+          <div>
+            <div class="text-slate-500">Tổng tiền phòng</div>
+            <div id="summary-total" class="font-bold text-ocean-700 mt-0.5"></div>
+          </div>
+        </div>
+        <div id="modal-nightly-breakdown" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="guest-name" class="block text-xs font-semibold text-slate-700 mb-1">Họ và tên khách *</label>
+            <input id="guest-name" type="text" required placeholder="Nguyễn Văn A" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+          </div>
+          <div>
+            <label for="guest-phone" class="block text-xs font-semibold text-slate-700 mb-1">Số điện thoại (Zalo) *</label>
+            <input id="guest-phone" type="tel" required placeholder="0901234567" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+          </div>
+          <div>
+            <label for="guest-id" class="block text-xs font-semibold text-slate-700 mb-1">CCCD / Hộ chiếu (tuỳ chọn)</label>
+            <input id="guest-id" type="text" placeholder="Để khai báo lưu trú nhanh" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+          </div>
+          <div>
+            <label for="guest-count" class="block text-xs font-semibold text-slate-700 mb-1">Số khách lưu trú</label>
+            <select id="guest-count" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ocean-500">
+              <option value="1">1 khách</option>
+              <option value="2" selected>2 khách</option>
+            </select>
+          </div>
+          <div>
+            <label for="guest-checkin-time" class="block text-xs font-semibold text-slate-700 mb-1">Giờ dự kiến nhận phòng</label>
+            <input id="guest-checkin-time" type="time" value="14:00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+          </div>
+          <div>
+            <label for="guest-deposit" class="block text-xs font-semibold text-slate-700 mb-1">Dự kiến đặt cọc (VNĐ)</label>
+            <select id="guest-deposit" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ocean-500"></select>
+          </div>
+        </div>
+
+        <div>
+          <label for="guest-notes" class="block text-xs font-semibold text-slate-700 mb-1">Ghi chú cho lễ tân</label>
+          <textarea id="guest-notes" rows="2" placeholder="Ví dụ: Cần chỗ đậu ô tô, đến trễ sau 18h..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500"></textarea>
+        </div>
+
+        <div id="modal-balance-bar" class="flex items-center justify-between text-xs bg-ocean-50 text-ocean-900 px-3.5 py-2.5 rounded-xl">
+          <span>Còn lại thanh toán khi nhận phòng:</span>
+          <strong id="summary-remaining" class="text-sm"></strong>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" id="btn-cancel-modal" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">
+            Hủy
+          </button>
+          <button type="submit" id="btn-submit-booking" class="px-5 py-2.5 rounded-xl bg-ocean-700 hover:bg-ocean-800 text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span>Xác nhận đặt phòng</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRMATION MODAL ==================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full my-auto overflow-hidden border border-sand-200">
+      <div class="p-6 text-center bg-emerald-50 border-b border-emerald-100">
+        <div class="w-12 h-12 rounded-full bg-emerald-600 text-white flex items-center justify-center mx-auto mb-3 shadow-sm">
+          <i data-lucide="check" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-lg font-extrabold text-slate-900">Đặt phòng thành công!</h3>
+        <p id="confirm-sync-note" class="text-xs text-emerald-800 mt-1"></p>
+      </div>
+
+      <div id="confirm-details" class="p-5 space-y-2.5 text-sm"></div>
+
+      <div class="px-5 pb-5 flex flex-col sm:flex-row gap-2.5 no-print">
+        <button type="button" id="btn-copy-zalo" class="flex-1 py-2.5 px-4 rounded-xl bg-ocean-700 hover:bg-ocean-800 text-white text-sm font-semibold transition flex items-center justify-center gap-1.5">
+          <i data-lucide="copy" class="w-4 h-4"></i> Sao chép gửi Zalo lễ tân
+        </button>
+        <button type="button" id="btn-close-confirm" class="py-2.5 px-4 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-medium">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PHOTO GALLERY LIGHTBOX MODAL ==================== -->
+  <div id="gallery-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-sm p-4">
+    <div class="max-w-4xl w-full flex flex-col items-center">
+      <div class="w-full flex items-center justify-between text-white mb-3">
+        <div>
+          <h3 id="gallery-title" class="font-bold text-base sm:text-lg"></h3>
+          <p id="gallery-counter" class="text-xs text-slate-300"></p>
+        </div>
+        <button type="button" id="btn-close-gallery" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition" aria-label="Đóng thư viện ảnh">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="relative w-full bg-black/50 rounded-2xl overflow-hidden flex items-center justify-center max-h-[70vh]">
+        <img id="gallery-main-img" src="" alt="Ảnh thực tế phòng" class="max-h-[70vh] w-auto max-w-full object-contain" />
+        <button type="button" id="btn-gallery-prev" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition" aria-label="Ảnh trước">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <button type="button" id="btn-gallery-next" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition" aria-label="Ảnh sau">
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="gallery-thumbs" class="mt-3 flex items-center justify-center gap-2 overflow-x-auto max-w-full py-1"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 no-print">
+    <i data-lucide="info" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toast-text"></span>
+  </div>
+
+  <script>
+    // ==================== GROUNDED PMS DATA (30/12/2026) ====================
+    const HOTEL_INFO = {
+      name: 'Happy Home Hotel',
+      address: 'C34 Hoàng Cầm, Phường 2, Vũng Tàu, Bà Rịa–Vũng Tàu',
+      phone: '0588 398 879',
+      email: 'happyhome88398879@gmail.com',
+      sheetId: '1iNwduY7dkx0E4hGlFauewqVWScbNJDE6GV0o97rifvc',
+      defaultCheckInTime: '14:00',
+      defaultCheckOutTime: '12:00'
+    };
+
+    const PHOTO_ASSETS = {
+      sup_0028: 'images/v2_sup_IMG_0028.jpg',
+      sup_0030: 'images/v2_sup_IMG_0030.jpg',
+      sup_0034: 'images/v2_sup_IMG_0034.jpg',
+      sup_0036: 'images/v2_sup_IMG_0036.jpg',
+      sup_0041: 'images/v2_sup_IMG_0041.jpg',
+      sup_0045: 'images/v2_sup_IMG_0045.jpg',
+      suptret_0038: 'images/v2_suptret_IMG_0038.jpg',
+      suptret_0042: 'images/v2_suptret_IMG_0042.jpg',
+      suptret_9921: 'images/suptret_2_1X3A9921.jpg',
+      dlx_0049: 'images/v2_dlx_IMG_0049.jpg',
+      dlx_0051: 'images/v2_dlx_IMG_0051.jpg',
+      dlx_0052: 'images/v2_dlx_IMG_0052.jpg',
+      dlx_0053: 'images/v2_dlx_IMG_0053.jpg',
+      dlx_0055: 'images/v2_dlx_IMG_0055.jpg',
+      dlx_0057: 'images/v2_dlx_IMG_0057.jpg',
+      dlx_0060: 'images/v2_dlx_IMG_0060.jpg',
+      dlx_0062: 'images/v2_dlx_IMG_0062.jpg',
+      dlx_0069: 'images/v2_dlx_IMG_0069.jpg'
+    };
+
+    const ROOM_GALLERIES = {
+      'Superior Trệt': [
+        PHOTO_ASSETS.suptret_0038,
+        PHOTO_ASSETS.suptret_0042,
+        PHOTO_ASSETS.sup_0036,
+        PHOTO_ASSETS.sup_0045,
+        PHOTO_ASSETS.suptret_9921
+      ],
+      'Superior': [
+        PHOTO_ASSETS.sup_0028,
+        PHOTO_ASSETS.sup_0030,
+        PHOTO_ASSETS.sup_0034,
+        PHOTO_ASSETS.sup_0036,
+        PHOTO_ASSETS.sup_0041,
+        PHOTO_ASSETS.sup_0045
+      ],
+      'Deluxe Ban Công': [
+        PHOTO_ASSETS.dlx_0049,
+        PHOTO_ASSETS.dlx_0051,
+        PHOTO_ASSETS.dlx_0052,
+        PHOTO_ASSETS.dlx_0053,
+        PHOTO_ASSETS.dlx_0055,
+        PHOTO_ASSETS.dlx_0057,
+        PHOTO_ASSETS.dlx_0060,
+        PHOTO_ASSETS.dlx_0062,
+        PHOTO_ASSETS.dlx_0069
+      ]
+    };
+
+    const ROOM_IMAGES = {
+      'Superior Trệt': ROOM_GALLERIES['Superior Trệt'][0],
+      'Superior': ROOM_GALLERIES['Superior'][0],
+      'Deluxe Ban Công': ROOM_GALLERIES['Deluxe Ban Công'][0]
+    };
+
+    const ROOM_FEATURES = {
+      'Superior Trệt': ['Tầng trệt thuận tiện di chuyển', 'Giường đôi lớn', 'Wi-Fi tốc độ cao', 'Máy lạnh & nước nóng'],
+      'Superior': ['Cửa sổ thoáng sáng', 'Giường đôi lớn', 'Bàn làm việc gỗ', 'Wi-Fi & TV'],
+      'Deluxe Ban Công': ['Ban công riêng đón gió biển', 'Không gian rộng rãi', 'Giường Queen cao cấp', 'Wi-Fi & bàn trà ban công']
+    };
+
+    const INITIAL_ROOMS = [
+      { id: '1', floor: 'Tầng trệt', type: 'Superior Trệt', maxGuests: 2, price: 400000, note: 'Phòng tầng trệt yên tĩnh, ra vào tiện lợi' },
+      { id: '101', floor: 'Tầng 1', type: 'Deluxe Ban Công', maxGuests: 2, price: 600000, note: 'Phòng có ban công thoáng mát tại tầng 1' },
+      { id: '102', floor: 'Tầng 1', type: 'Superior', maxGuests: 2, price: 450000, note: 'Phòng tiêu chuẩn sáng đẹp tại tầng 1' },
+      { id: '201', floor: 'Tầng 1', type: 'Deluxe Ban Công', maxGuests: 2, price: 600000, note: 'Phòng Deluxe rộng rãi kèm ban công riêng' },
+      { id: '202', floor: 'Tầng 2', type: 'Superior', maxGuests: 2, price: 450000, note: 'Phòng tầng 2 riêng tư, thoáng đãng' }
+    ];
+
+    // Active occupied/reserved blocks from PMS Google Sheet 30/12/2026 (anonymized for guest privacy)
+    const INITIAL_PMS_BLOCKS = [
+      { code: 'LT-012', roomId: '1', status: 'Đang ở', checkIn: '2026-12-19', checkInTime: '14:00', checkOut: '2027-01-18', checkOutTime: '12:00', source: 'pms' },
+      { code: 'LT-016', roomId: '202', status: 'Đã đặt', checkIn: '2026-12-30', checkInTime: '14:00', checkOut: '2027-01-01', checkOutTime: '12:00', source: 'pms' },
+      { code: 'LT-003', roomId: '101', status: 'Đã đặt', checkIn: '2026-12-31', checkInTime: '14:00', checkOut: '2027-01-02', checkOutTime: '12:00', source: 'pms' },
+      { code: 'LT-002', roomId: '102', status: 'Đã đặt', checkIn: '2026-12-31', checkInTime: '14:00', checkOut: '2027-01-02', checkOutTime: '12:00', source: 'pms' },
+      { code: 'LT-010', roomId: '201', status: 'Đã đặt', checkIn: '2026-12-31', checkInTime: '14:00', checkOut: '2027-01-02', checkOutTime: '12:00', source: 'pms' },
+      { code: 'LT-001', roomId: '202', status: 'Đã đặt', checkIn: '2027-01-01', checkInTime: '14:00', checkOut: '2027-01-03', checkOutTime: '12:00', source: 'pms' },
+      { code: 'LT-014', roomId: '101', status: 'Đã đặt', checkIn: '2027-01-02', checkInTime: '14:00', checkOut: '2027-01-03', checkOutTime: '12:00', source: 'pms' },
+      { code: 'LT-013', roomId: '102', status: 'Đã đặt', checkIn: '2027-01-11', checkInTime: '14:00', checkOut: '2027-01-14', checkOutTime: '12:00', source: 'pms' },
+      { code: 'LT-017', roomId: '102', status: 'Đã đặt', checkIn: '2027-02-10', checkInTime: '14:00', checkOut: '2027-02-11', checkOutTime: '12:00', source: 'pms' },
+      { code: 'LT-018', roomId: '202', status: 'Đã đặt', checkIn: '2027-02-10', checkInTime: '14:00', checkOut: '2027-02-11', checkOutTime: '12:00', source: 'pms' },
+      { code: 'LT-019', roomId: '101', status: 'Đã đặt', checkIn: '2027-02-10', checkInTime: '14:00', checkOut: '2027-02-11', checkOutTime: '12:00', source: 'pms' }
+    ];
+
+    const STORAGE_KEY_BOOKINGS = 'hh_hotel_web_bookings_v1';
+    const STORAGE_KEY_SCRIPT = 'hh_hotel_apps_script_url_v1';
+    const STORAGE_KEY_PRICING = 'hh_hotel_pricing_rules_v1';
+
+    const DEFAULT_PRICING = {
+      weekendDays: [5, 6], // Thứ 6 & Thứ 7 (đêm cuối tuần)
+      rates: {
+        'Superior Trệt': { weekday: 400000, weekend: 550000 },
+        'Superior': { weekday: 450000, weekend: 650000 },
+        'Deluxe Ban Công': { weekday: 600000, weekend: 800000 }
+      },
+      dailyOverrides: {} // { 'YYYY-MM-DD|RoomType': price }
+    };
+
+    // ==================== STATE ====================
+    const state = {
+      activeTab: 'booking',
+      rooms: [...INITIAL_ROOMS],
+      pmsBlocks: [...INITIAL_PMS_BLOCKS],
+      webBookings: [],
+      scriptUrl: 'https://script.google.com/macros/s/AKfycbyOO2xIAwSRdhxb-inweyW3mR2Uvj9CmS8eKq_eaYWrorXQXH3r9zU4keuLL3qEhK5r/exec',
+      isLiveSynced: false,
+      search: {
+        checkIn: '2026-12-30',
+        checkOut: '2026-12-31',
+        guests: 2,
+        type: 'ALL',
+        onlyAvailable: false
+      },
+      calendarYear: 2026,
+      calendarMonth: 12,
+      pricing: JSON.parse(JSON.stringify(DEFAULT_PRICING)),
+      selectedRoomId: null,
+      lastConfirmedBooking: null,
+      cardPhotoIndex: {},
+      gallery: { roomId: null, roomTitle: '', photos: [], index: 0 },
+      lastSyncTimestamp: 0,
+      autoSyncTimer: null
+    };
+
+    // ==================== GOOGLE APPS SCRIPT TEMPLATE ====================
+    const APPS_SCRIPT_TEMPLATE = `// Dán toàn bộ mã này vào file Code.gs trong Tiện ích mở rộng > Apps Script
+// của file: Quản Lý Phòng & Khách Hàng - Happy Home Hotel (PMS)
+// Chỉ đồng bộ thông tin phòng & đơn đặt phòng 2 chiều với Google Sheet PMS (nhanh, gọn, không cần quyền Drive).
+
+const SHEET_ROOMS = 'Danh sách phòng';
+const SHEET_BOOKINGS = 'Check-in & Check-out';
+
+function doGet(e) {
+  const params = (e && e.parameter) || {};
+  const callback = params.callback || '';
+
+  if (params.action === 'book' && params.payload) {
+    try {
+      return output_(createBooking_(JSON.parse(params.payload)), callback);
+    } catch (err) {
+      return output_({ ok: false, error: err.message }, callback);
+    }
+  }
+  if (params.api === '1' || callback) {
+    return output_(apiGetPmsData(), callback);
+  }
+
+  // Chế độ Web App chuẩn cho Google Sites (Nhúng -> Theo URL)
+  try {
+    return HtmlService.createHtmlOutputFromFile('Index')
+      .setTitle('Happy Home Hotel — Đặt Phòng Trực Tuyến')
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  } catch (htmlErr) {
+    return output_(apiGetPmsData(), '');
+  }
+}
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    return output_(createBooking_(payload), '');
+  } catch (err) {
+    return output_({ ok: false, error: err.message }, '');
+  }
+}
+
+// Hàm gọi trực tiếp từ giao diện (google.script.run) — không bị chặn trên Google Sites / Safari
+function apiGetPmsData() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const rooms = readRooms_(ss);
+    const blocks = readActiveBookings_(ss);
+    return JSON.parse(JSON.stringify({
+      ok: true,
+      updatedAt: new Date().toISOString(),
+      rooms: rooms,
+      blocks: blocks
+    }));
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  }
+}
+
+function apiCreateBooking(payload) {
+  try {
+    return JSON.parse(JSON.stringify(createBooking_(payload)));
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  }
+}
+
+function createBooking_(payload) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(SHEET_BOOKINGS);
+  const active = readActiveBookings_(ss);
+
+  const conflict = active.some(function(b) {
+    return String(b.roomId) === String(payload.roomId) &&
+           payload.checkIn < b.checkOut && payload.checkOut > b.checkIn;
+  });
+  if (conflict) {
+    return { ok: false, error: 'Phòng đã có khách đặt trong khoảng ngày này.' };
+  }
+
+  const lastRow = Math.max(sheet.getLastRow(), 6);
+  const data = sheet.getRange(6, 2, lastRow - 5, 2).getValues();
+  let targetRow = -1;
+  let bookingCode = '';
+  for (let i = 0; i < data.length; i++) {
+    if (data[i][0] && !data[i][1]) {
+      targetRow = 6 + i;
+      bookingCode = String(data[i][0]);
+      break;
+    }
+  }
+  if (targetRow === -1) {
+    targetRow = lastRow + 1;
+    const nextNum = targetRow - 5;
+    bookingCode = 'LT-' + String(nextNum).padStart(3, '0');
+    sheet.getRange(targetRow, 2).setValue(bookingCode);
+  }
+
+  const ciDate = parseYMD_(payload.checkIn);
+  const coDate = parseYMD_(payload.checkOut);
+  const roomNum = Number(payload.roomId);
+  // Ghi riêng cột C (Số phòng) để bảo toàn công thức VLOOKUP cột D (Loại phòng)
+  sheet.getRange(targetRow, 3).setValue(isNaN(roomNum) ? payload.roomId : roomNum);
+  // Ghi cột E..M — bảo toàn công thức Số đêm (N), Còn lại (Q), Cảnh báo trùng (R) và tự đồng bộ sang sheet Khách hàng
+  sheet.getRange(targetRow, 5, 1, 9).setValues([[
+    'Đã đặt',
+    String(payload.guestName || '').trim(),
+    "'" + String(payload.guestPhone || '').trim(),
+    payload.guestId ? "'" + String(payload.guestId).trim() : '',
+    Number(payload.guests || 2),
+    ciDate,
+    String(payload.checkInTime || '14:00'),
+    coDate,
+    String(payload.checkOutTime || '12:00')
+  ]]);
+  sheet.getRange(targetRow, 15, 1, 2).setValues([[Number(payload.totalPrice || 0), Number(payload.deposit || 0)]]);
+  sheet.getRange(targetRow, 19).setValue((payload.notes ? payload.notes + ' | ' : '') + 'Đặt qua Web');
+
+  return { ok: true, code: bookingCode, row: targetRow };
+}
+
+function readRooms_(ss) {
+  const s = ss.getSheetByName(SHEET_ROOMS);
+  if (!s) return [];
+  const rows = s.getRange(6, 2, Math.max(s.getLastRow() - 5, 1), 6).getValues();
+  return rows.filter(function(r) { return r[0] !== ''; }).map(function(r) {
+    return {
+      id: String(r[0]).trim(),
+      floor: String(r[1] || '').trim(),
+      type: String(r[2] || '').trim(),
+      maxGuests: Number(r[3] || 2),
+      note: String(r[4] || '').trim(),
+      price: Number(String(r[5] || 0).replace(/[^0-9]/g, ''))
+    };
+  });
+}
+
+function readActiveBookings_(ss) {
+  const s = ss.getSheetByName(SHEET_BOOKINGS);
+  if (!s) return [];
+  const rows = s.getRange(6, 2, Math.max(s.getLastRow() - 5, 1), 12).getValues();
+  const out = [];
+  rows.forEach(function(r) {
+    const code = String(r[0] || '').trim();
+    const roomId = String(r[1] || '').trim();
+    const status = String(r[3] || '').trim();
+    if (!roomId || (status !== 'Đã đặt' && status !== 'Đang ở')) return;
+    const ci = formatYMD_(r[8]);
+    const co = formatYMD_(r[10]);
+    if (ci && co) {
+      out.push({
+        code: code,
+        roomId: roomId,
+        status: status,
+        checkIn: ci,
+        checkInTime: formatTime_(r[9], '14:00'),
+        checkOut: co,
+        checkOutTime: formatTime_(r[11], '12:00'),
+        source: 'pms'
+      });
+    }
+  });
+  return out;
+}
+
+function parseYMD_(str) {
+  const p = String(str).split('-');
+  return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+}
+
+function formatYMD_(val) {
+  if (!val) return '';
+  if (val instanceof Date) {
+    return Utilities.formatDate(val, 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd');
+  }
+  const s = String(val).trim();
+  const m = s.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/);
+  if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+  return s;
+}
+
+function formatTime_(val, fallback) {
+  if (!val) return fallback;
+  if (val instanceof Date) {
+    return Utilities.formatDate(val, 'Asia/Ho_Chi_Minh', 'HH:mm');
+  }
+  const s = String(val).trim();
+  const m = s.match(/(\\d{1,2}:\\d{2})/);
+  return m ? m[1] : fallback;
+}
+
+function output_(obj, callback) {
+  const json = JSON.stringify(obj);
+  if (callback) {
+    const safeCb = String(callback).replace(/[^a-zA-Z0-9_$.]/g, '');
+    return ContentService.createTextOutput(safeCb + '(' + json + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(json)
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    // ==================== HELPERS ====================
+    function formatVND(amount) {
+      return Number(amount || 0).toLocaleString('vi-VN') + ' ₫';
+    }
+
+    function formatDateVN(ymd) {
+      if (!ymd) return '';
+      const [y, m, d] = ymd.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function addDays(ymd, days) {
+      const [y, m, d] = ymd.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + days));
+      return dt.toISOString().slice(0, 10);
+    }
+
+    function diffNights(checkIn, checkOut) {
+      if (!checkIn || !checkOut) return 0;
+      const [y1, m1, d1] = checkIn.split('-').map(Number);
+      const [y2, m2, d2] = checkOut.split('-').map(Number);
+      const ms = Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1);
+      return Math.max(0, Math.round(ms / 86400000));
+    }
+
+    function getWeekdayShortVN(ymd) {
+      const [y, m, d] = ymd.split('-').map(Number);
+      const day = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+      return ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][day];
+    }
+
+    function getDayOfWeekUTC(ymd) {
+      const [y, m, d] = ymd.split('-').map(Number);
+      return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    }
+
+    function formatShortK(amount) {
+      const n = Number(amount || 0);
+      if (n >= 1000000) {
+        const m = n / 1000000;
+        return (Number.isInteger(m) ? m : m.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')) + 'tr';
+      }
+      return Math.round(n / 1000) + 'k';
+    }
+
+    function getRoomRateConfig(roomType, fallbackBasePrice) {
+      const key = String(roomType || '').trim();
+      const cfg = state.pricing.rates[key];
+      if (cfg) return cfg;
+      const base = Number(fallbackBasePrice || 450000);
+      return { weekday: base, weekend: Math.round((base * 1.35) / 50000) * 50000 };
+    }
+
+    function getNightRateInfo(room, ymd) {
+      const typeKey = String(room.type || '').trim();
+      const overrideKey = ymd + '|' + typeKey;
+      if (state.pricing.dailyOverrides && state.pricing.dailyOverrides[overrideKey]) {
+        return {
+          date: ymd,
+          weekday: getWeekdayShortVN(ymd),
+          rate: Number(state.pricing.dailyOverrides[overrideKey]),
+          kind: 'custom'
+        };
+      }
+      const dow = getDayOfWeekUTC(ymd);
+      const isWeekend = state.pricing.weekendDays.includes(dow);
+      const cfg = getRoomRateConfig(typeKey, room.price);
+      return {
+        date: ymd,
+        weekday: getWeekdayShortVN(ymd),
+        rate: isWeekend ? Number(cfg.weekend) : Number(cfg.weekday),
+        kind: isWeekend ? 'weekend' : 'weekday'
+      };
+    }
+
+    function calculateStayPricing(room, checkIn, checkOut) {
+      const nights = diffNights(checkIn, checkOut);
+      const nightly = [];
+      let total = 0;
+      let weekdayNights = 0;
+      let weekendNights = 0;
+      let customNights = 0;
+      for (let i = 0; i < nights; i++) {
+        const d = addDays(checkIn, i);
+        const info = getNightRateInfo(room, d);
+        nightly.push(info);
+        total += info.rate;
+        if (info.kind === 'custom') customNights++;
+        else if (info.kind === 'weekend') weekendNights++;
+        else weekdayNights++;
+      }
+      return { nights, total, weekdayNights, weekendNights, customNights, nightly };
+    }
+
+    function getDaysInMonth(year, month) {
+      const count = new Date(Date.UTC(year, month, 0)).getUTCDate();
+      const mm = String(month).padStart(2, '0');
+      return Array.from({ length: count }, (_, i) => `${year}-${mm}-${String(i + 1).padStart(2, '0')}`);
+    }
+
+    function getAllActiveBookings() {
+      const seen = new Set();
+      const merged = [];
+      [...state.pmsBlocks, ...state.webBookings].forEach(b => {
+        const key = b.code ? String(b.code) : `${b.roomId}|${b.checkIn}|${b.checkOut}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          merged.push(b);
+        }
+      });
+      return merged;
+    }
+
+    function getRoomConflicts(roomId, checkIn, checkOut) {
+      return getAllActiveBookings().filter(b => {
+        if (String(b.roomId) !== String(roomId)) return false;
+        if (b.status !== 'Đã đặt' && b.status !== 'Đang ở') return false;
+        // Standard hotel overlap: [checkIn, checkOut) intersects [b.checkIn, b.checkOut)
+        return checkIn < b.checkOut && checkOut > b.checkIn;
+      });
+    }
+
+    function getNextBookingCode() {
+      const all = getAllActiveBookings();
+      let maxNum = 12;
+      all.forEach(b => {
+        const m = String(b.code || '').match(/LT-(\d+)/i);
+        if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+      });
+      return 'LT-' + String(maxNum + 1).padStart(3, '0');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toast-text');
+      text.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3600);
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg);
+        }).catch(() => {
+          fallbackCopy(text, successMsg);
+        });
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('Không thể sao chép tự động, vui lòng bôi đen để sao chép.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function getRoomPhotos(roomType) {
+      const key = String(roomType || '').trim();
+      return (ROOM_GALLERIES[key] || ROOM_GALLERIES['Superior']).map((src, idx) => ({
+        url: src,
+        fallbackUrl: src,
+        backupUrl: src,
+        name: `${key} #${idx + 1}`
+      }));
+    }
+
+    function bindImgFallbacks() {}
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_BOOKINGS, JSON.stringify(state.webBookings));
+        localStorage.setItem(STORAGE_KEY_SCRIPT, state.scriptUrl || '');
+        localStorage.setItem(STORAGE_KEY_PRICING, JSON.stringify(state.pricing));
+
+      } catch (e) {
+        // Ignore storage quota / sandbox restrictions
+      }
+    }
+
+    function loadLocalState() {
+      try {
+        const rawBookings = localStorage.getItem(STORAGE_KEY_BOOKINGS);
+        if (rawBookings) {
+          const parsed = JSON.parse(rawBookings);
+          if (Array.isArray(parsed)) state.webBookings = parsed;
+        }
+        const savedUrl = localStorage.getItem(STORAGE_KEY_SCRIPT);
+        if (savedUrl) state.scriptUrl = savedUrl;
+        const rawPricing = localStorage.getItem(STORAGE_KEY_PRICING);
+        if (rawPricing) {
+          const parsedP = JSON.parse(rawPricing);
+          if (parsedP && parsedP.rates && Array.isArray(parsedP.weekendDays)) {
+            state.pricing = {
+              weekendDays: parsedP.weekendDays,
+              rates: { ...DEFAULT_PRICING.rates, ...parsedP.rates },
+              dailyOverrides: parsedP.dailyOverrides || {}
+            };
+          }
+        }
+
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderSyncIndicators() {
+      const navDot = document.getElementById('nav-pms-dot');
+      const heroDot = document.getElementById('hero-sync-dot');
+      const heroLabel = document.getElementById('hero-sync-label');
+      const pmsBadge = document.getElementById('pms-badge');
+
+      if (state.isLiveSynced && (hasGasBridge() || state.scriptUrl)) {
+        navDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        heroDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        heroLabel.textContent = hasGasBridge()
+          ? 'Đã kết nối nội bộ trực tiếp với Google Sheet PMS Happy Home Hotel'
+          : 'Đã kết nối trực tiếp Google Sheet PMS Happy Home Hotel';
+        pmsBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
+        pmsBadge.textContent = hasGasBridge() ? 'Kết nối trực tiếp (Apps Script)' : 'Đang đồng bộ trực tiếp';
+      } else {
+        navDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        heroDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        heroLabel.textContent = 'Đồng bộ lịch phòng thực tế từ PMS Happy Home Hotel (30/12/2026)';
+        pmsBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+        pmsBadge.textContent = 'Dữ liệu snapshot 30/12/2026';
+      }
+    }
+
+    function renderRooms() {
+      const grid = document.getElementById('rooms-grid');
+      const summaryEl = document.getElementById('search-summary-text');
+      const { checkIn, checkOut, guests, type, onlyAvailable } = state.search;
+      const nights = diffNights(checkIn, checkOut);
+
+      if (nights <= 0) {
+        summaryEl.innerHTML = '<span class="text-rose-600">Ngày trả phòng phải sau ngày nhận phòng ít nhất 1 đêm.</span>';
+        grid.innerHTML = '';
+        return;
+      }
+
+      let availableCount = 0;
+      const filtered = state.rooms.filter(r => {
+        if (type !== 'ALL' && r.type.trim() !== type) return false;
+        if (guests > r.maxGuests) return false;
+        const conflicts = getRoomConflicts(r.id, checkIn, checkOut);
+        if (conflicts.length === 0) availableCount++;
+        if (onlyAvailable && conflicts.length > 0) return false;
+        return true;
+      });
+
+      summaryEl.innerHTML = `Từ <strong>${formatDateVN(checkIn)}</strong> đến <strong>${formatDateVN(checkOut)}</strong> (${nights} đêm) • <span class="text-emerald-700 font-bold">${availableCount}/${state.rooms.length} phòng còn trống</span>`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-sand-200 p-8 text-center">
+            <p class="text-slate-700 font-semibold">Không có phòng phù hợp trong khoảng ngày đã chọn.</p>
+            <p class="text-xs text-slate-500 mt-1">Vui lòng đổi ngày lưu trú hoặc xem tab <strong>Lịch trống 14 ngày</strong> để chọn ngày còn trống.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(room => {
+        const conflicts = getRoomConflicts(room.id, checkIn, checkOut);
+        const isAvailable = conflicts.length === 0;
+        const photos = getRoomPhotos(room.type);
+        const photoIdx = state.cardPhotoIndex[room.id] || 0;
+        const curPhoto = photos[photoIdx % photos.length];
+        const features = ROOM_FEATURES[room.type.trim()] || ROOM_FEATURES['Superior'];
+        const stayPricing = calculateStayPricing(room, checkIn, checkOut);
+        const totalEstimate = stayPricing.total;
+        const rateCfg = getRoomRateConfig(room.type, room.price);
+        const breakdownParts = [];
+        if (stayPricing.weekdayNights > 0) breakdownParts.push(`${stayPricing.weekdayNights} đêm thường`);
+        if (stayPricing.weekendNights > 0) breakdownParts.push(`${stayPricing.weekendNights} đêm cuối tuần`);
+        if (stayPricing.customNights > 0) breakdownParts.push(`${stayPricing.customNights} đêm lễ/riêng`);
+        const breakdownLabel = breakdownParts.join(' + ');
+        const nextFreeDate = !isAvailable ? conflicts.map(c => c.checkOut).sort().pop() : '';
+
+        return `
+          <article class="bg-white rounded-2xl border ${isAvailable ? 'border-sand-200 hover:shadow-md' : 'border-slate-200 opacity-90'} overflow-hidden transition flex flex-col">
+            <div class="relative aspect-[4/3] bg-sand-100 overflow-hidden group">
+              <img src="${curPhoto.url}" data-fallback="${curPhoto.fallbackUrl}" data-backup="${curPhoto.backupUrl}" alt="Phòng ${room.id} - ${room.type}" data-open-gallery="${room.id}" class="btn-open-gallery w-full h-full object-cover cursor-pointer transition duration-300 group-hover:scale-105 ${isAvailable ? '' : 'grayscale-[25%]'}" />
+              <div class="absolute top-3 left-3 flex items-center gap-1.5 pointer-events-none">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-900/80 text-white text-xs font-bold backdrop-blur-sm">Phòng ${room.id}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white/90 text-slate-800 text-xs font-semibold backdrop-blur-sm">${room.floor}</span>
+              </div>
+              <div class="absolute top-3 right-3 pointer-events-none">
+                ${isAvailable
+                  ? '<span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-xs font-semibold shadow-sm">Còn trống</span>'
+                  : '<span class="px-2.5 py-1 rounded-full bg-rose-600 text-white text-xs font-semibold shadow-sm">Đã kín lịch</span>'
+                }
+              </div>
+              ${photos.length > 1 ? `
+                <button type="button" data-slide-room="${room.id}" data-slide-dir="-1" class="btn-card-slide absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-slate-900/60 hover:bg-slate-900/85 text-white flex items-center justify-center transition" aria-label="Ảnh trước">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-slide-room="${room.id}" data-slide-dir="1" class="btn-card-slide absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-slate-900/60 hover:bg-slate-900/85 text-white flex items-center justify-center transition" aria-label="Ảnh sau">
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              ` : ''}
+              <button type="button" data-open-gallery="${room.id}" class="btn-open-gallery absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-900/75 hover:bg-slate-900 text-white text-[11px] font-semibold backdrop-blur-sm flex items-center gap-1">
+                <i data-lucide="images" class="w-3.5 h-3.5"></i>
+                <span>${(photoIdx % photos.length) + 1}/${photos.length} ảnh thực tế</span>
+              </button>
+            </div>
+
+            <div class="p-4 sm:p-5 flex-1 flex flex-col">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-bold text-slate-900 text-base">${room.type.trim()}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Tối đa ${room.maxGuests} khách • ${room.floor}</p>
+                </div>
+                <div class="text-right shrink-0">
+                  ${stayPricing.customNights > 0 && stayPricing.weekdayNights === 0 && stayPricing.weekendNights === 0 ? `
+                    <div class="font-extrabold text-purple-700 text-base">${formatVND(stayPricing.nightly[0].rate)}</div>
+                    <div class="text-[11px] text-purple-600 font-medium">/ đêm ngày lễ</div>
+                  ` : stayPricing.weekendNights > 0 && stayPricing.weekdayNights === 0 ? `
+                    <div class="font-extrabold text-amber-700 text-base">${formatVND(rateCfg.weekend)}</div>
+                    <div class="text-[11px] text-amber-600 font-medium">/ đêm cuối tuần</div>
+                  ` : stayPricing.weekendNights > 0 ? `
+                    <div class="font-extrabold text-ocean-700 text-sm">${formatVND(rateCfg.weekday)}<span class="text-[11px] font-normal text-slate-500">/đêm thường</span></div>
+                    <div class="text-xs font-bold text-amber-700 mt-0.5">${formatVND(rateCfg.weekend)}<span class="text-[11px] font-normal text-amber-600">/cuối tuần</span></div>
+                  ` : `
+                    <div class="font-extrabold text-ocean-700 text-base">${formatVND(rateCfg.weekday)}</div>
+                    <div class="text-[11px] text-slate-500">/ đêm</div>
+                  `}
+                </div>
+              </div>
+
+              <ul class="mt-3.5 space-y-1.5 text-xs text-slate-600 flex-1">
+                ${features.map(f => `
+                  <li class="flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-ocean-500 shrink-0"></span>
+                    <span>${f}</span>
+                  </li>
+                `).join('')}
+              </ul>
+
+              <div class="mt-4 pt-3.5 border-t border-sand-100">
+                ${isAvailable ? `
+                  <div class="flex items-center justify-between text-xs text-slate-600 mb-3 gap-2">
+                    <span class="truncate" title="${breakdownLabel}">${breakdownLabel || (nights + ' đêm')}:</span>
+                    <strong class="text-slate-900 text-sm shrink-0">${formatVND(totalEstimate)}</strong>
+                  </div>
+                  <button type="button" data-book-room="${room.id}" class="btn-select-room w-full py-2.5 px-4 rounded-xl bg-ocean-700 hover:bg-ocean-800 text-white text-sm font-semibold transition shadow-sm">
+                    Đặt phòng ${room.id}
+                  </button>
+                ` : `
+                  <div class="text-xs text-rose-700 bg-rose-50 rounded-xl px-3 py-2 mb-3">
+                    Đã có khách trong giai đoạn này. Dự kiến trống từ <strong>${formatDateVN(nextFreeDate)}</strong>.
+                  </div>
+                  <button type="button" data-jump-date="${nextFreeDate}" data-jump-room="${room.id}" class="btn-jump-free w-full py-2.5 px-4 rounded-xl border border-ocean-200 bg-ocean-50 hover:bg-ocean-100 text-ocean-800 text-xs sm:text-sm font-semibold transition">
+                    Đặt từ ngày trống ${formatDateVN(nextFreeDate)}
+                  </button>
+                `}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.btn-card-slide').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const rid = btn.dataset.slideRoom;
+          const dir = Number(btn.dataset.slideDir);
+          const room = state.rooms.find(r => String(r.id) === String(rid));
+          if (!room) return;
+          const photos = getRoomPhotos(room.type);
+          const cur = state.cardPhotoIndex[rid] || 0;
+          state.cardPhotoIndex[rid] = (cur + dir + photos.length) % photos.length;
+          renderRooms();
+        });
+      });
+      grid.querySelectorAll('.btn-open-gallery').forEach(el => {
+        el.addEventListener('click', () => openGalleryModal(el.dataset.openGallery));
+      });
+      bindImgFallbacks(grid);
+      lucide.createIcons();
+
+      grid.querySelectorAll('.btn-select-room').forEach(btn => {
+        btn.addEventListener('click', () => openBookingModal(btn.dataset.bookRoom));
+      });
+      grid.querySelectorAll('.btn-jump-free').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const freeDate = btn.dataset.jumpDate;
+          state.search.checkIn = freeDate;
+          state.search.checkOut = addDays(freeDate, 1);
+          syncSearchInputs();
+          renderRooms();
+          openBookingModal(btn.dataset.jumpRoom);
+        });
+      });
+    }
+
+    function renderPricingConfig() {
+      const grid = document.getElementById('pricing-config-grid');
+      if (!grid) return;
+      const roomTypes = ['Superior Trệt', 'Superior', 'Deluxe Ban Công'];
+      grid.innerHTML = roomTypes.map(rt => {
+        const cfg = getRoomRateConfig(rt, 450000);
+        return `
+          <div class="rounded-xl border border-sand-200 bg-sand-50/70 p-3.5">
+            <div class="font-bold text-slate-900 text-sm mb-2.5">${rt}</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-emerald-800 mb-1">Giá trong tuần</label>
+                <input type="number" step="50000" min="100000" data-rate-type="${rt}" data-rate-kind="weekday" value="${cfg.weekday}" class="rate-input w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-amber-800 mb-1">Giá cuối tuần</label>
+                <input type="number" step="50000" min="100000" data-rate-type="${rt}" data-rate-kind="weekend" value="${cfg.weekend}" class="rate-input w-full rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-bold text-amber-900" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.weekend-day-cb').forEach(cb => {
+        cb.checked = state.pricing.weekendDays.includes(Number(cb.value));
+      });
+
+      const badgesEl = document.getElementById('override-badges');
+      const entries = Object.entries(state.pricing.dailyOverrides || {});
+      if (entries.length === 0) {
+        badgesEl.innerHTML = '<span class="text-[11px] text-slate-400">Chưa có ngày lễ / giá riêng nào được thiết lập.</span>';
+      } else {
+        badgesEl.innerHTML = entries.map(([k, val]) => {
+          const [dt, rt] = k.split('|');
+          return `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-50 border border-purple-200 text-purple-800 text-[11px] font-semibold">
+              ${formatDateVN(dt)} • ${rt}: ${formatVND(val)}
+              <button type="button" data-del-override="${k}" class="btn-del-override text-purple-500 hover:text-purple-900 font-bold" aria-label="Xóa">×</button>
+            </span>
+          `;
+        }).join('');
+        badgesEl.querySelectorAll('.btn-del-override').forEach(btn => {
+          btn.addEventListener('click', () => {
+            delete state.pricing.dailyOverrides[btn.dataset.delOverride];
+            saveLocalState();
+            renderPricingConfig();
+            renderRooms();
+            renderCalendar();
+          });
+        });
+      }
+    }
+
+    function renderCalendar() {
+      const thead = document.getElementById('calendar-thead');
+      const tbody = document.getElementById('calendar-tbody');
+      const heading = document.getElementById('monthly-cal-heading');
+      const picker = document.getElementById('cal-month-picker');
+      const mm = String(state.calendarMonth).padStart(2, '0');
+      if (heading) heading.textContent = `Lịch phòng & giá tháng ${mm}/${state.calendarYear}`;
+      if (picker) picker.value = `${state.calendarYear}-${mm}`;
+
+      const days = getDaysInMonth(state.calendarYear, state.calendarMonth);
+
+      thead.innerHTML = `
+        <tr>
+          <th class="text-left px-3 py-3 font-bold text-slate-800 sticky left-0 bg-sand-100 z-10 min-w-[165px] border-r border-sand-200">Phòng / Hạng phòng</th>
+          ${days.map(d => {
+            const wd = getWeekdayShortVN(d);
+            const isWknd = state.pricing.weekendDays.includes(getDayOfWeekUTC(d));
+            return `
+              <th class="px-1.5 py-2 text-center font-semibold border-l border-sand-200 min-w-[44px] ${isWknd ? 'bg-amber-100/80 text-amber-900' : ''}">
+                <div class="text-[10px] ${isWknd ? 'font-bold' : 'opacity-75'}">${wd}</div>
+                <div class="text-xs font-bold">${d.slice(8, 10)}</div>
+              </th>
+            `;
+          }).join('')}
+        </tr>
+      `;
+
+      tbody.innerHTML = state.rooms.map(room => {
+        const cfg = getRoomRateConfig(room.type, room.price);
+        return `
+          <tr class="hover:bg-sand-50/60">
+            <td class="px-3 py-2.5 sticky left-0 bg-white z-10 border-r border-sand-200">
+              <div class="font-bold text-slate-900">Phòng ${room.id}</div>
+              <div class="text-[11px] text-slate-500">${room.type.trim()}</div>
+              <div class="text-[10px] text-emerald-700 font-medium">${formatShortK(cfg.weekday)}/đêm</div>
+            </td>
+            ${days.map(d => {
+              const nextD = addDays(d, 1);
+              const conflicts = getRoomConflicts(room.id, d, nextD);
+              const rateInfo = getNightRateInfo(room, d);
+              if (conflicts.length === 0) {
+                const cellStyle = rateInfo.kind === 'custom'
+                  ? 'bg-purple-50 hover:bg-purple-100 text-purple-800 border-purple-200'
+                  : (rateInfo.kind === 'weekend'
+                    ? 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200'
+                    : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200');
+                return `
+                  <td class="p-1 border-l border-sand-100 text-center">
+                    <button type="button" data-cal-room="${room.id}" data-cal-date="${d}" class="cal-free-cell w-full py-1.5 rounded-lg ${cellStyle} border text-[10px] font-bold transition leading-tight" title="Phòng ${room.id} trống ngày ${formatDateVN(d)} — ${formatVND(rateInfo.rate)}">
+                      <div>${formatShortK(rateInfo.rate)}</div>
+                    </button>
+                  </td>
+                `;
+              }
+              const isWeb = conflicts.some(c => c.source === 'web');
+              return `
+                <td class="p-1 border-l border-sand-100 text-center">
+                  <div class="w-full py-1.5 rounded-lg ${isWeb ? 'bg-ocean-100 text-ocean-900 border-ocean-300' : 'bg-rose-50 text-rose-700 border-rose-200'} border text-[10px] font-semibold" title="${conflicts[0].code} (${conflicts[0].status})">
+                    ${isWeb ? conflicts[0].code.replace('LT-', '') : 'Kín'}
+                  </div>
+                </td>
+              `;
+            }).join('')}
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('.cal-free-cell').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const roomId = btn.dataset.calRoom;
+          const date = btn.dataset.calDate;
+          state.search.checkIn = date;
+          state.search.checkOut = addDays(date, 1);
+          syncSearchInputs();
+          switchTab('booking');
+          renderRooms();
+          openBookingModal(roomId);
+        });
+      });
+    }
+
+    function renderWebBookingsTable() {
+      const container = document.getElementById('web-bookings-list');
+      if (state.webBookings.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-xl bg-sand-50 border border-dashed border-sand-200 p-6 text-center text-xs sm:text-sm text-slate-500">
+            Chưa có đơn đặt phòng mới nào được tạo từ trang web. Hãy thử đặt một phòng ở tab <strong>Đặt phòng</strong> để kiểm tra luồng đồng bộ PMS.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <table class="w-full text-xs sm:text-sm text-left border-collapse min-w-[700px]">
+          <thead class="bg-sand-100 text-slate-700">
+            <tr>
+              <th class="px-3 py-2.5 rounded-tl-xl">Mã LT</th>
+              <th class="px-3 py-2.5">Phòng</th>
+              <th class="px-3 py-2.5">Khách hàng</th>
+              <th class="px-3 py-2.5">Check-in → Check-out</th>
+              <th class="px-3 py-2.5 text-right">Tổng / Cọc</th>
+              <th class="px-3 py-2.5">Đồng bộ PMS</th>
+              <th class="px-3 py-2.5 rounded-tr-xl text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-sand-100">
+            ${state.webBookings.map(b => `
+              <tr>
+                <td class="px-3 py-2.5 font-bold text-ocean-700">${b.code}</td>
+                <td class="px-3 py-2.5 font-medium">P.${b.roomId} <span class="text-slate-500">(${b.roomType})</span></td>
+                <td class="px-3 py-2.5">
+                  <div class="font-semibold text-slate-900">${b.guestName}</div>
+                  <div class="text-xs text-slate-500">${b.guestPhone}</div>
+                </td>
+                <td class="px-3 py-2.5 text-slate-700">${formatDateVN(b.checkIn)} → ${formatDateVN(b.checkOut)} (${b.nights} đêm)</td>
+                <td class="px-3 py-2.5 text-right">
+                  <div class="font-semibold text-slate-900">${formatVND(b.totalPrice)}</div>
+                  <div class="text-xs text-emerald-700">Cọc: ${formatVND(b.deposit)}</div>
+                </td>
+                <td class="px-3 py-2.5">
+                  ${b.syncedToSheet
+                    ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">Đã ghi Sheet</span>'
+                    : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold">Lưu cục bộ</span>'
+                  }
+                </td>
+                <td class="px-3 py-2.5 text-right">
+                  <button type="button" data-copy-row="${b.code}" class="btn-copy-pms-row px-2.5 py-1 rounded-lg bg-sand-100 hover:bg-sand-200 text-slate-800 text-xs font-semibold">
+                    Chép dòng Sheet
+                  </button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+
+      container.querySelectorAll('.btn-copy-pms-row').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const b = state.webBookings.find(item => item.code === btn.dataset.copyRow);
+          if (!b) return;
+          const remaining = Math.max(0, b.totalPrice - b.deposit);
+          // TSV format matching columns B..S of Check-in & Check-out sheet
+          const tsv = [
+            b.code, b.roomId, b.roomType, 'Đã đặt', b.guestName, b.guestPhone, b.guestId || '',
+            b.guests, formatDateVN(b.checkIn), b.checkInTime, formatDateVN(b.checkOut), b.checkOutTime,
+            b.nights, b.totalPrice, b.deposit, remaining, '✓ Hợp lệ', b.notes || 'Đặt qua Web'
+          ].join('\t');
+          copyText(tsv, `Đã chép dòng ${b.code} — dán trực tiếp vào cột B sheet Check-in & Check-out!`);
+        });
+      });
+    }
+
+    // ==================== PHOTO GALLERY LIGHTBOX ====================
+    function openGalleryModal(roomId) {
+      const room = state.rooms.find(r => String(r.id) === String(roomId));
+      if (!room) return;
+      const photos = getRoomPhotos(room.type);
+      state.gallery = {
+        roomId: room.id,
+        roomTitle: `Phòng ${room.id} — ${room.type.trim()} (${room.floor})`,
+        photos,
+        index: (state.cardPhotoIndex[room.id] || 0) % photos.length
+      };
+      renderGalleryModal();
+      const modal = document.getElementById('gallery-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function renderGalleryModal() {
+      const g = state.gallery;
+      if (!g.photos || g.photos.length === 0) return;
+      const cur = g.photos[g.index];
+      const sourceText = 'Ảnh thực tế hạng phòng Happy Home Hotel';
+      document.getElementById('gallery-title').textContent = g.roomTitle;
+      document.getElementById('gallery-counter').textContent = `Ảnh ${g.index + 1} / ${g.photos.length} • ${sourceText}`;
+      const mainImg = document.getElementById('gallery-main-img');
+      mainImg.dataset.fbStep = '0';
+      mainImg.dataset.fallback = cur.fallbackUrl;
+      mainImg.dataset.backup = cur.backupUrl;
+      mainImg.src = cur.url;
+      bindImgFallbacks(mainImg.parentElement);
+      const thumbs = document.getElementById('gallery-thumbs');
+      thumbs.innerHTML = g.photos.map((p, i) => `
+        <button type="button" data-thumb-idx="${i}" class="gallery-thumb-btn rounded-lg overflow-hidden border-2 ${i === g.index ? 'border-emerald-400 opacity-100' : 'border-transparent opacity-60 hover:opacity-100'} transition shrink-0">
+          <img src="${p.url}" data-fallback="${p.fallbackUrl}" data-backup="${p.backupUrl}" alt="Ảnh ${i + 1}" class="w-16 h-12 object-cover" />
+        </button>
+      `).join('');
+      bindImgFallbacks(thumbs);
+      thumbs.querySelectorAll('.gallery-thumb-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.gallery.index = Number(btn.dataset.thumbIdx);
+          renderGalleryModal();
+        });
+      });
+    }
+
+    function closeGalleryModal() {
+      const modal = document.getElementById('gallery-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ==================== MODAL & BOOKING FLOW ====================
+    function openBookingModal(roomId) {
+      const room = state.rooms.find(r => String(r.id) === String(roomId));
+      if (!room) return;
+      const { checkIn, checkOut, guests } = state.search;
+      const nights = diffNights(checkIn, checkOut);
+      if (nights <= 0) {
+        showToast('Vui lòng chọn ngày trả phòng sau ngày nhận phòng.');
+        return;
+      }
+
+      state.selectedRoomId = room.id;
+      const stayPricing = calculateStayPricing(room, checkIn, checkOut);
+      const rateCfg = getRoomRateConfig(room.type, room.price);
+      const total = stayPricing.total;
+      const suggestedDeposit = Math.round((total * 0.3) / 50000) * 50000 || 200000;
+
+      document.getElementById('modal-room-title').textContent = `Đặt Phòng ${room.id} — ${room.type.trim()}`;
+      const rateSubtitle = stayPricing.weekendNights > 0 && stayPricing.weekdayNights === 0
+        ? `Giá cuối tuần ${formatVND(rateCfg.weekend)}/đêm`
+        : (stayPricing.weekendNights > 0
+          ? `Thường ${formatVND(rateCfg.weekday)} • Cuối tuần ${formatVND(rateCfg.weekend)}`
+          : `Đơn giá ${formatVND(rateCfg.weekday)}/đêm`);
+      document.getElementById('modal-room-subtitle').textContent = `${room.floor} • ${rateSubtitle} • Tối đa ${room.maxGuests} khách`;
+      document.getElementById('summary-checkin').textContent = formatDateVN(checkIn);
+      document.getElementById('summary-checkout').textContent = formatDateVN(checkOut);
+      document.getElementById('summary-nights').textContent = `${nights} đêm`;
+      document.getElementById('summary-total').textContent = formatVND(total);
+      document.getElementById('modal-nightly-breakdown').innerHTML = stayPricing.nightly.map(n => {
+        const cls = n.kind === 'custom'
+          ? 'bg-purple-50 text-purple-800 border-purple-200'
+          : (n.kind === 'weekend'
+            ? 'bg-amber-50 text-amber-900 border-amber-200'
+            : 'bg-emerald-50 text-emerald-800 border-emerald-200');
+        const tag = n.kind === 'custom' ? 'Lễ' : (n.kind === 'weekend' ? 'CT' : 'Thường');
+        return `<span class="px-2 py-0.5 rounded-lg border ${cls} font-medium">${n.date.slice(8, 10)}/${n.date.slice(5, 7)} (${n.weekday} · ${tag}): <strong>${formatShortK(n.rate)}</strong></span>`;
+      }).join('');
+      document.getElementById('guest-count').value = String(Math.min(guests, room.maxGuests));
+
+      const depositSelect = document.getElementById('guest-deposit');
+      const depositOptions = [
+        { val: suggestedDeposit, label: `Đặt cọc 30% (${formatVND(suggestedDeposit)})` },
+        { val: Math.round(total * 0.5 / 50000) * 50000, label: `Đặt cọc 50% (${formatVND(Math.round(total * 0.5 / 50000) * 50000)})` },
+        { val: total, label: `Thanh toán toàn bộ 100% (${formatVND(total)})` },
+        { val: 0, label: 'Thanh toán khi nhận phòng (0 ₫)' }
+      ];
+      const seen = new Set();
+      depositSelect.innerHTML = depositOptions
+        .filter(o => {
+          if (seen.has(o.val)) return false;
+          seen.add(o.val);
+          return true;
+        })
+        .map(o => `<option value="${o.val}">${o.label}</option>`)
+        .join('');
+
+      updateRemainingBalance(total);
+      const modal = document.getElementById('booking-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function updateRemainingBalance(total) {
+      const dep = Number(document.getElementById('guest-deposit').value || 0);
+      document.getElementById('summary-remaining').textContent = formatVND(Math.max(0, total - dep));
+    }
+
+    function closeBookingModal() {
+      const modal = document.getElementById('booking-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.selectedRoomId = null;
+    }
+
+    async function handleBookingSubmit(e) {
+      e.preventDefault();
+      const room = state.rooms.find(r => String(r.id) === String(state.selectedRoomId));
+      if (!room) return;
+
+      const { checkIn, checkOut } = state.search;
+      const nights = diffNights(checkIn, checkOut);
+      if (getRoomConflicts(room.id, checkIn, checkOut).length > 0) {
+        showToast('Rất tiếc, phòng vừa có khách đặt trong khoảng ngày này. Vui lòng chọn phòng khác.');
+        closeBookingModal();
+        renderRooms();
+        return;
+      }
+
+      const guestName = document.getElementById('guest-name').value.trim();
+      const guestPhone = document.getElementById('guest-phone').value.trim();
+      const guestId = document.getElementById('guest-id').value.trim();
+      const guests = Number(document.getElementById('guest-count').value || 2);
+      const checkInTime = document.getElementById('guest-checkin-time').value || '14:00';
+      const deposit = Number(document.getElementById('guest-deposit').value || 0);
+      const notes = document.getElementById('guest-notes').value.trim();
+      const totalPrice = calculateStayPricing(room, checkIn, checkOut).total;
+
+      if (!guestName || !guestPhone) {
+        showToast('Vui lòng nhập đầy đủ Họ tên và Số điện thoại.');
+        return;
+      }
+
+      const submitBtn = document.getElementById('btn-submit-booking');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>Đang xử lý...</span>';
+
+      let assignedCode = getNextBookingCode();
+      let syncedToSheet = false;
+      let syncNote = 'Đã lưu lịch giữ phòng cục bộ. Kết nối Google Apps Script ở tab "Kết nối PMS" để tự ghi vào Google Sheet.';
+
+      const payload = {
+        roomId: room.id,
+        roomType: room.type.trim(),
+        guestName,
+        guestPhone,
+        guestId,
+        guests,
+        checkIn,
+        checkInTime,
+        checkOut,
+        checkOutTime: HOTEL_INFO.defaultCheckOutTime,
+        nights,
+        totalPrice,
+        deposit,
+        notes
+      };
+
+      if (hasGasBridge() || state.scriptUrl) {
+        let data = null;
+        if (hasGasBridge()) {
+          try {
+            data = await callGas('apiCreateBooking', payload);
+          } catch (gasErr) {
+            data = { ok: false, error: gasErr && gasErr.message ? gasErr.message : 'Lỗi ghi dữ liệu trên Apps Script' };
+          }
+        } else {
+          const sep = state.scriptUrl.includes('?') ? '&' : '?';
+          const getUrl = state.scriptUrl + sep + 'action=book&payload=' + encodeURIComponent(JSON.stringify(payload)) + '&t=' + Date.now();
+          try {
+            const res = await fetch(getUrl, { method: 'GET', redirect: 'follow', credentials: 'omit' });
+            data = JSON.parse(await res.text());
+          } catch (getErr) {
+            try {
+              data = await jsonpRequest(getUrl, 25000);
+            } catch (jsonpErr) {
+              try {
+                const resPost = await fetch(state.scriptUrl, {
+                  method: 'POST',
+                  redirect: 'follow',
+                  credentials: 'omit',
+                  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                  body: JSON.stringify(payload)
+                });
+                data = JSON.parse(await resPost.text());
+              } catch (postErr) {
+                data = null;
+              }
+            }
+          }
+        }
+        if (data && data.ok && data.code) {
+          assignedCode = data.code;
+          syncedToSheet = true;
+          syncNote = `Đã ghi tự động vào Google Sheet PMS (mã ${assignedCode}, dòng ${data.row}).`;
+          setTimeout(() => syncFromGoogleSheet(false, false), 1200);
+        } else if (data && data.ok && !data.code) {
+          syncNote = 'Apps Script đang chạy phiên bản cũ. Hãy mở Apps Script → Triển khai → Quản lý bản triển khai → Chỉnh sửa → chọn "Phiên bản mới" → Triển khai.';
+        } else if (data && data.error) {
+          syncNote = `Lưu cục bộ (Sheet báo: ${data.error}).`;
+        } else {
+          syncNote = 'Không thể kết nối máy chủ Apps Script lúc này — hãy nhúng link /exec bằng chế độ "Theo URL" trên Google Sites.';
+        }
+      }
+
+      const newBooking = {
+        code: assignedCode,
+        roomId: room.id,
+        roomType: room.type.trim(),
+        status: 'Đã đặt',
+        guestName,
+        guestPhone,
+        guestId,
+        guests,
+        checkIn,
+        checkInTime,
+        checkOut,
+        checkOutTime: HOTEL_INFO.defaultCheckOutTime,
+        nights,
+        totalPrice,
+        deposit,
+        notes,
+        syncedToSheet,
+        source: 'web'
+      };
+
+      state.webBookings.unshift(newBooking);
+      state.lastConfirmedBooking = newBooking;
+      saveLocalState();
+
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Xác nhận đặt phòng</span>';
+      document.getElementById('booking-form').reset();
+      closeBookingModal();
+
+      renderRooms();
+      renderCalendar();
+      renderWebBookingsTable();
+      openConfirmModal(newBooking, syncNote);
+      lucide.createIcons();
+    }
+
+    function openConfirmModal(b, syncNote) {
+      document.getElementById('confirm-sync-note').textContent = syncNote;
+      const remaining = Math.max(0, b.totalPrice - b.deposit);
+      document.getElementById('confirm-details').innerHTML = `
+        <div class="flex justify-between py-1.5 border-b border-sand-100">
+          <span class="text-slate-500">Mã lưu trú PMS</span>
+          <strong class="text-ocean-700">${b.code}</strong>
+        </div>
+        <div class="flex justify-between py-1.5 border-b border-sand-100">
+          <span class="text-slate-500">Phòng</span>
+          <strong class="text-slate-900">Phòng ${b.roomId} — ${b.roomType}</strong>
+        </div>
+        <div class="flex justify-between py-1.5 border-b border-sand-100">
+          <span class="text-slate-500">Khách đại diện</span>
+          <strong class="text-slate-900">${b.guestName} (${b.guestPhone})</strong>
+        </div>
+        <div class="flex justify-between py-1.5 border-b border-sand-100">
+          <span class="text-slate-500">Thời gian lưu trú</span>
+          <strong class="text-slate-900">${formatDateVN(b.checkIn)} (${b.checkInTime}) → ${formatDateVN(b.checkOut)} (12:00)</strong>
+        </div>
+        <div class="flex justify-between py-1.5 border-b border-sand-100">
+          <span class="text-slate-500">Tổng tiền (${b.nights} đêm)</span>
+          <strong class="text-slate-900">${formatVND(b.totalPrice)}</strong>
+        </div>
+        <div class="flex justify-between py-1.5">
+          <span class="text-slate-500">Đặt cọc / Còn lại</span>
+          <strong class="text-emerald-700">${formatVND(b.deposit)} / ${formatVND(remaining)}</strong>
+        </div>
+      `;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // ==================== LIVE SYNC WITH APPS SCRIPT (FETCH + JSONP FALLBACK) ====================
+    function jsonpRequest(url, timeoutMs = 25000) {
+      return new Promise((resolve, reject) => {
+        const cbName = 'hhPmsCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const sep = url.includes('?') ? '&' : '?';
+        const script = document.createElement('script');
+        let done = false;
+        const cleanup = () => {
+          done = true;
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+        const timer = setTimeout(() => {
+          if (!done) { cleanup(); reject(new Error('Hết thời gian chờ phản hồi từ Apps Script (25s).')); }
+        }, timeoutMs);
+        window[cbName] = (data) => {
+          if (!done) { cleanup(); resolve(data); }
+        };
+        script.onerror = () => {
+          if (!done) { cleanup(); reject(new Error('Trình duyệt không nhận được JSONP từ Apps Script (kiểm tra quyền "Bất kỳ ai").')); }
+        };
+        script.src = url + sep + 'callback=' + cbName;
+        document.head.appendChild(script);
+      });
+    }
+
+    function hasGasBridge() {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    }
+
+    function callGas(fnName, arg) {
+      return new Promise((resolve, reject) => {
+        try {
+          const runner = google.script.run
+            .withSuccessHandler(res => resolve(res))
+            .withFailureHandler(err => reject(err || new Error('Lỗi thực thi Apps Script')));
+          if (typeof arg !== 'undefined') runner[fnName](arg);
+          else runner[fnName]();
+        } catch (e) {
+          reject(e);
+        }
+      });
+    }
+
+    async function fetchPmsJson(url) {
+      try {
+        const res = await fetch(url, { method: 'GET', redirect: 'follow', credentials: 'omit' });
+        const text = await res.text();
+        return JSON.parse(text);
+      } catch (fetchErr) {
+        // Fallback sang JSONP khi mở trực tiếp file .html hoặc khi trình duyệt hạn chế fetch chuyển hướng
+        return await jsonpRequest(url, 25000);
+      }
+    }
+
+    async function syncFromGoogleSheet(showSuccessToast = true, forceRefresh = false) {
+      const useGas = hasGasBridge();
+      if (!useGas && !state.scriptUrl) {
+        if (showSuccessToast) showToast('Vui lòng nhập Google Apps Script Web App URL trước khi đồng bộ.');
+        return;
+      }
+      const statusMsg = document.getElementById('pms-status-msg');
+      if (showSuccessToast) {
+        statusMsg.textContent = 'Đang đồng bộ lịch phòng từ Google Sheet PMS...';
+      }
+      try {
+        let data;
+        if (useGas) {
+          data = await callGas('apiGetPmsData');
+        } else {
+          const sep = state.scriptUrl.includes('?') ? '&' : '?';
+          const reqUrl = state.scriptUrl + sep + 'api=1&t=' + Date.now();
+          data = await fetchPmsJson(reqUrl);
+        }
+        if (data && data.ok) {
+          state.lastSyncTimestamp = Date.now();
+          if (Array.isArray(data.rooms) && data.rooms.length > 0) {
+            state.rooms = data.rooms;
+          }
+          if (Array.isArray(data.blocks)) {
+            state.pmsBlocks = data.blocks;
+          }
+          state.isLiveSynced = true;
+          renderSyncIndicators();
+          renderRooms();
+          renderCalendar();
+          statusMsg.textContent = `Đồng bộ thành công lúc ${new Date().toLocaleTimeString('vi-VN')} — ${state.rooms.length} phòng, ${state.pmsBlocks.length} lịch đặt phòng đang hoạt động trên Google Sheet PMS.`;
+          if (showSuccessToast) {
+            showToast('Đã đồng bộ thông tin phòng & lịch đặt mới nhất từ Google Sheet PMS!');
+          }
+        } else {
+          state.isLiveSynced = false;
+          renderSyncIndicators();
+          statusMsg.textContent = 'Apps Script phản hồi không hợp lệ: ' + ((data && data.error) || 'Hãy kiểm tra lại quyền triển khai "Bất kỳ ai (Anyone)".');
+          showToast('Không đọc được dữ liệu từ Apps Script URL.');
+        }
+      } catch (err) {
+        state.isLiveSynced = false;
+        renderSyncIndicators();
+        statusMsg.innerHTML = 'Không thể kết nối trực tiếp tới Apps Script trong chế độ xem trước hoặc phiên bản Apps Script chưa bật quyền <strong>Bất kỳ ai (Anyone)</strong>. <a href="' + state.scriptUrl + '" target="_blank" rel="noopener noreferrer" class="text-ocean-700 underline font-semibold">Bấm vào đây để kiểm tra trực tiếp URL</a> — hiện trang vẫn dùng dữ liệu thực tế từ PMS (30/12/2026).';
+        if (showSuccessToast) showToast('Không thể kết nối trực tiếp — hãy kiểm tra URL hoặc tải file .html mở trên trình duyệt.');
+      }
+    }
+
+    // ==================== NAVIGATION & EVENTS ====================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.remove('tab-inactive');
+          btn.classList.add('tab-active');
+        } else {
+          btn.classList.remove('tab-active');
+          btn.classList.add('tab-inactive');
+        }
+      });
+
+      document.querySelectorAll('.nav-tab-mobile').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'nav-tab-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-medium bg-ocean-700 text-white flex items-center gap-2';
+        } else {
+          btn.className = 'nav-tab-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-sand-100 flex items-center gap-2';
+        }
+      });
+      document.getElementById('mobile-nav').classList.add('hidden');
+      if (tabName === 'calendar') renderCalendar();
+      if (tabName === 'pms') renderWebBookingsTable();
+    }
+
+    function syncSearchInputs() {
+      document.getElementById('search-checkin').value = state.search.checkIn;
+      document.getElementById('search-checkout').value = state.search.checkOut;
+      document.getElementById('search-guests').value = String(state.search.guests);
+      document.getElementById('search-type').value = state.search.type;
+      document.getElementById('filter-only-available').checked = state.search.onlyAvailable;
+    }
+
+    function exportWebBookingsCSV() {
+      if (state.webBookings.length === 0) {
+        showToast('Chưa có đơn đặt phòng mới để xuất CSV.');
+        return;
+      }
+      const headers = [
+        'Mã lưu trú', 'Số phòng', 'Loại phòng', 'Trạng thái', 'Họ và tên khách',
+        'Số điện thoại', 'CCCD/Hộ chiếu', 'Số khách', 'Ngày Check-in', 'Giờ Check-in',
+        'Ngày Check-out', 'Giờ Check-out', 'Số đêm', 'Giá tiền phòng (VNĐ)',
+        'Đã đặt cọc (VNĐ)', 'Còn lại phải thanh toán (VNĐ)', 'Cảnh báo trùng phòng', 'Ghi chú lễ tân'
+      ];
+      const rows = state.webBookings.map(b => [
+        b.code, b.roomId, b.roomType, 'Đã đặt', b.guestName, b.guestPhone, b.guestId || '',
+        b.guests, formatDateVN(b.checkIn), b.checkInTime, formatDateVN(b.checkOut), b.checkOutTime,
+        b.nights, b.totalPrice, b.deposit, Math.max(0, b.totalPrice - b.deposit), '✓ Hợp lệ', b.notes || 'Đặt qua Web'
+      ]);
+      const csvContent = '\uFEFF' + [headers, ...rows]
+        .map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Happy_Home_Hotel_Dat_Phong_${state.search.checkIn}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Đã tải file CSV chuẩn cột PMS!');
+    }
+
+    // ==================== INIT ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadLocalState();
+      syncSearchInputs();
+      document.getElementById('input-script-url').value = state.scriptUrl || '';
+      document.getElementById('apps-script-code').textContent = APPS_SCRIPT_TEMPLATE;
+
+      renderSyncIndicators();
+      renderPricingConfig();
+      renderRooms();
+      renderCalendar();
+      renderWebBookingsTable();
+      lucide.createIcons();
+
+      // Navigation tabs
+      document.querySelectorAll('.nav-tab, .nav-tab-mobile').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+        document.getElementById('mobile-nav').classList.toggle('hidden');
+      });
+
+      // Search controls
+      const updateSearch = () => {
+        const ci = document.getElementById('search-checkin').value;
+        let co = document.getElementById('search-checkout').value;
+        if (ci && (!co || co <= ci)) {
+          co = addDays(ci, 1);
+          document.getElementById('search-checkout').value = co;
+        }
+        state.search.checkIn = ci;
+        state.search.checkOut = co;
+        state.search.guests = Number(document.getElementById('search-guests').value || 2);
+        state.search.type = document.getElementById('search-type').value;
+        state.search.onlyAvailable = document.getElementById('filter-only-available').checked;
+        renderRooms();
+      };
+
+      document.getElementById('search-checkin').addEventListener('change', updateSearch);
+      document.getElementById('search-checkout').addEventListener('change', updateSearch);
+      document.getElementById('search-guests').addEventListener('change', updateSearch);
+      document.getElementById('search-type').addEventListener('change', updateSearch);
+      document.getElementById('filter-only-available').addEventListener('change', updateSearch);
+      document.getElementById('btn-search-rooms').addEventListener('click', () => {
+        updateSearch();
+        showToast('Đã cập nhật danh sách phòng trống.');
+      });
+
+      // Monthly Calendar & Pricing controls
+      const shiftMonth = (delta) => {
+        let m = state.calendarMonth + delta;
+        let y = state.calendarYear;
+        if (m < 1) { m = 12; y--; }
+        if (m > 12) { m = 1; y++; }
+        state.calendarMonth = m;
+        state.calendarYear = y;
+        renderCalendar();
+      };
+      document.getElementById('cal-prev-week').addEventListener('click', () => shiftMonth(-1));
+      document.getElementById('cal-today').addEventListener('click', () => {
+        state.calendarYear = 2026;
+        state.calendarMonth = 12;
+        renderCalendar();
+      });
+      document.getElementById('cal-next-week').addEventListener('click', () => shiftMonth(1));
+      document.getElementById('cal-month-picker').addEventListener('change', (ev) => {
+        const val = ev.target.value;
+        if (!val) return;
+        const [y, m] = val.split('-').map(Number);
+        state.calendarYear = y;
+        state.calendarMonth = m;
+        renderCalendar();
+      });
+
+      const applyPricingFromInputs = (notify) => {
+        document.querySelectorAll('.rate-input').forEach(inp => {
+          const rt = inp.dataset.rateType;
+          const kind = inp.dataset.rateKind;
+          const val = Math.max(50000, Number(inp.value || 0));
+          if (!state.pricing.rates[rt]) state.pricing.rates[rt] = { weekday: val, weekend: val };
+          state.pricing.rates[rt][kind] = val;
+        });
+        const wknd = [];
+        document.querySelectorAll('.weekend-day-cb').forEach(cb => {
+          if (cb.checked) wknd.push(Number(cb.value));
+        });
+        state.pricing.weekendDays = wknd;
+        saveLocalState();
+        renderRooms();
+        renderCalendar();
+        if (notify) showToast('Đã lưu bảng giá trong tuần / cuối tuần và cập nhật lịch tháng!');
+      };
+
+      document.getElementById('btn-save-pricing').addEventListener('click', () => applyPricingFromInputs(true));
+      document.querySelectorAll('.weekend-day-cb').forEach(cb => {
+        cb.addEventListener('change', () => applyPricingFromInputs(false));
+      });
+      document.getElementById('btn-add-override').addEventListener('click', () => {
+        const dt = document.getElementById('override-date').value;
+        const rt = document.getElementById('override-type').value;
+        const pr = Number(document.getElementById('override-price').value || 0);
+        if (!dt || pr < 50000) {
+          showToast('Vui lòng chọn ngày và mức giá hợp lệ.');
+          return;
+        }
+        const targets = rt === 'ALL' ? ['Superior Trệt', 'Superior', 'Deluxe Ban Công'] : [rt];
+        targets.forEach(t => {
+          state.pricing.dailyOverrides[dt + '|' + t] = pr;
+        });
+        saveLocalState();
+        renderPricingConfig();
+        renderRooms();
+        renderCalendar();
+        showToast(`Đã áp giá ${formatVND(pr)} cho ngày ${formatDateVN(dt)}.`);
+      });
+      document.getElementById('btn-clear-overrides').addEventListener('click', () => {
+        state.pricing.dailyOverrides = {};
+        saveLocalState();
+        renderPricingConfig();
+        renderRooms();
+        renderCalendar();
+        showToast('Đã xóa toàn bộ giá ngày lễ / tùy chỉnh.');
+      });
+
+      // Modal controls
+      document.getElementById('btn-close-gallery').addEventListener('click', closeGalleryModal);
+      document.getElementById('btn-gallery-prev').addEventListener('click', () => {
+        const len = state.gallery.photos.length;
+        if (!len) return;
+        state.gallery.index = (state.gallery.index - 1 + len) % len;
+        renderGalleryModal();
+      });
+      document.getElementById('btn-gallery-next').addEventListener('click', () => {
+        const len = state.gallery.photos.length;
+        if (!len) return;
+        state.gallery.index = (state.gallery.index + 1) % len;
+        renderGalleryModal();
+      });
+      document.getElementById('gallery-modal').addEventListener('click', (ev) => {
+        if (ev.target.id === 'gallery-modal') closeGalleryModal();
+      });
+
+      document.getElementById('btn-close-modal').addEventListener('click', closeBookingModal);
+      document.getElementById('btn-cancel-modal').addEventListener('click', closeBookingModal);
+      document.getElementById('guest-deposit').addEventListener('change', () => {
+        const room = state.rooms.find(r => String(r.id) === String(state.selectedRoomId));
+        if (!room) return;
+        const total = calculateStayPricing(room, state.search.checkIn, state.search.checkOut).total;
+        updateRemainingBalance(total);
+      });
+      document.getElementById('booking-form').addEventListener('submit', handleBookingSubmit);
+
+      // Confirmation modal controls
+      document.getElementById('btn-close-confirm').addEventListener('click', () => {
+        const m = document.getElementById('confirm-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+      document.getElementById('btn-copy-zalo').addEventListener('click', () => {
+        const b = state.lastConfirmedBooking;
+        if (!b) return;
+        const msg = [
+          `[ĐẶT PHÒNG HAPPY HOME HOTEL]`,
+          `Mã: ${b.code}`,
+          `Phòng: ${b.roomId} (${b.roomType})`,
+          `Khách: ${b.guestName} - SĐT: ${b.guestPhone}`,
+          `Nhận phòng: ${formatDateVN(b.checkIn)} (${b.checkInTime})`,
+          `Trả phòng: ${formatDateVN(b.checkOut)} (12:00) - ${b.nights} đêm`,
+          `Tổng tiền: ${formatVND(b.totalPrice)} | Dự kiến cọc: ${formatVND(b.deposit)}`,
+          b.notes ? `Ghi chú: ${b.notes}` : ''
+        ].filter(Boolean).join('\n');
+        copyText(msg, 'Đã sao chép phiếu đặt phòng để gửi Zalo 0588 398 879!');
+      });
+
+      // PMS Sync controls
+      document.getElementById('btn-save-script-url').addEventListener('click', () => {
+        const url = document.getElementById('input-script-url').value.trim();
+        if (!url.startsWith('https://script.google.com/')) {
+          showToast('URL phải bắt đầu bằng https://script.google.com/...');
+          return;
+        }
+        state.scriptUrl = url;
+        saveLocalState();
+        syncFromGoogleSheet(true);
+      });
+      document.getElementById('btn-clear-script-url').addEventListener('click', () => {
+        state.scriptUrl = '';
+        state.isLiveSynced = false;
+        document.getElementById('input-script-url').value = '';
+        saveLocalState();
+        renderSyncIndicators();
+        document.getElementById('pms-status-msg').textContent = 'Đã ngắt kết nối Apps Script. Đang dùng dữ liệu snapshot PMS 30/12/2026.';
+        showToast('Đã ngắt kết nối Google Sheet trực tiếp.');
+      });
+      document.getElementById('btn-sync-now').addEventListener('click', () => syncFromGoogleSheet(true, true));
+      document.getElementById('btn-copy-apps-script').addEventListener('click', () => {
+        copyText(APPS_SCRIPT_TEMPLATE, 'Đã sao chép mã Code.gs! Dán vào Apps Script của file PMS để triển khai.');
+      });
+      document.getElementById('btn-export-csv').addEventListener('click', exportWebBookingsCSV);
+      document.getElementById('btn-reset-local').addEventListener('click', () => {
+        state.webBookings = [];
+        saveLocalState();
+        renderRooms();
+        renderCalendar();
+        renderWebBookingsTable();
+        showToast('Đã xóa các đơn thử nghiệm cục bộ.');
+      });
+
+      if (state.autoSyncTimer) clearInterval(state.autoSyncTimer);
+      state.autoSyncTimer = setInterval(() => {
+        if ((hasGasBridge() || state.scriptUrl) && !document.hidden) {
+          syncFromGoogleSheet(false, false);
+        }
+      }, 120000);
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && (hasGasBridge() || state.scriptUrl) && Date.now() - state.lastSyncTimestamp > 60000) {
+          syncFromGoogleSheet(false, false);
+        }
+      });
+
+      if (hasGasBridge() || state.scriptUrl) {
+        syncFromGoogleSheet(false, false);
+      }
+    });
+  </script>
+</body>
+</html>
